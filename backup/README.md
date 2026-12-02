@@ -3,6 +3,7 @@
 The scratchpad gets wiped; anything worth keeping lives here. Newest first.
 
 ## Read in this order
+000. `SESSION_HANDOFF_2026-12-02_AUDIT.md` — **latest.** Plagiarism check, README refresh, report section 4.2, the Opus audit (`audit_opus_2026-12-02/`, F1-F29, triage table) and the DECISIONS PENDING for the 2 Dec evening fix session.
 00. `SESSION_HANDOFF_2026-11-04_MENTOR_PACK.md` — **latest.** What the mentor received (code, data, models, architecture PDF), the rewritten Yoga-1M dataset card and model card, verified facts on which data trained which model (80,136 / 420,722 / 705,533 frames), open items, user preferences (no emojis). Also `MODEL_CARD_old_2026-11-04.md` (the replaced card).
 0. `SESSION_HANDOFF_2026-10-07_PAPER_REPORT.md` — **paper/report/ST-GCN/3D work (latest).** Map of the research paper and project report, verified facts and corrections, working rules, open items. Read this before touching `paper/` or `report/`.
 1. `RESUME_HERE_2026-10-05.md` — **START HERE.** The "CURRENT STATE" block at the top is authoritative; older blocks below it are kept for history and are tagged where they are superseded.
