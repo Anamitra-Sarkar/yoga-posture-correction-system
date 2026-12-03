@@ -4,7 +4,7 @@
   hd/.style={rectangle,rounded corners=3pt,draw=black!60,fill=green!10,text width=2.15cm,align=center,minimum height=0.95cm,font=\scriptsize},
   ar/.style={-{Stealth[length=1.8mm]},thick,draw=black!65}
 }
-\node[nb] (in) at (0,0) {15 joint angles (z\,=\,0; hidden joints masked)};
+\node[nb] (in) at (0,0) {15 joint angles (z\,=\,0; hidden joints included)};
 \node[nb] (l1) at (0,-0.95) {Linear 15$\rightarrow$256, BatchNorm, GELU};
 \node[nb,fill=blue!16] (rb) at (0,-1.9) {2 $\times$ ResBlock(256): (Linear--BN--GELU--Dropout 0.3) $\times 2$, identity skip};
 \node[hd] (h1) at (-2.55,-3.35) {Pose head\\ 256$\rightarrow$128$\rightarrow P$};

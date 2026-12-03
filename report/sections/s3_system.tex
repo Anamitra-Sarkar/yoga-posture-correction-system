@@ -2,7 +2,7 @@
 \begin{figure}[t]
 \centering
 \resizebox{0.98\textwidth}{!}{\input{fig_arch}}
-\caption{AsanaAI architecture. Everything left of the network arrow runs in the browser: the camera frame is turned into 33 landmarks by a pose engine chosen automatically (Section~\ref{sec:deploy}), hidden joints are masked, and only landmark-derived numbers are sent. The server holds three small models and a rule engine; a rule-engine port in the browser keeps a basic mode working offline. Dashed arrows show the offline path.}
+\caption{AsanaAI architecture. Everything left of the network arrow runs in the browser: the camera frame is turned into 33 landmarks by a pose engine chosen automatically (Section~\ref{sec:deploy}), hidden joints are masked in the feedback, and only landmark-derived numbers are sent. The server holds three small models and a rule engine; a rule-engine port in the browser keeps a basic mode working offline. Dashed arrows show the offline path.}
 \label{fig:arch}
 \end{figure}
 AsanaAI is a web app (a progressive web app that also installs on a phone's home screen) with a public landing page and the practice screen. Fig.~\ref{fig:arch} shows the data flow.

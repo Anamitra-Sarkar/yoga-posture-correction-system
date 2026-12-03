@@ -81,9 +81,10 @@ def analyse_demo_image(image: np.ndarray):
     """
     Runs MediaPipe Pose server-side on a single snapshot (webcam or upload),
     computes the same 15 joint-angle features the production client computes
-    in-browser, and classifies it with the exact same MLP + rule-engine
-    sanity-check pipeline the live /api/analyse_frame route serves -- so this
-    demo reflects the real behavior, not a mock.
+    in-browser, and classifies it with the MLP + rule-engine path
+    (hybrid_classify). /api/analyse_frame uses that path only when the pose
+    cascade is off or its gate model is unavailable; this demo never runs the
+    cascade, so its answer can differ from the live app's.
     """
     if image is None:
         return "Capture or upload a photo of a yoga pose to see a live analysis.", {}

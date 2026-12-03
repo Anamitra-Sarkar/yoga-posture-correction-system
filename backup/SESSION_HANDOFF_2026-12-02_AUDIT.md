@@ -48,3 +48,15 @@ Brave Search scripted fetches get 429 (and Bing output is blocked as "query stri
 * 3 bibliography entries not found by search (Vallabhaneni, Aggarwal, Srinivasakumar) and 21 unchecked: verify by hand before submission. Pose-to-Pose pages 6138-6147 vs index 6092-6101 (check the CVF page).
 * Mentor's plagiarism/paper feedback still to come.
 * Optional: re-measure round-trip latency (planning/live_check/replay_live.py) or reword.
+
+---
+
+## ADDENDUM 3 Dec 2026 (Opus fixer + re-verification; edits UNCOMMITTED in the working tree)
+
+State: HEAD is still 688ebd8. 34 tracked files are modified and NOT committed or pushed; `backup/audit_opus_2026-12-02/` is untracked (it now also holds `FIX_REPORT_OPUS.md` and `REVERIFY_OPUS.md`). Read those two files for before/after text and evidence.
+
+What was applied (16 fixes, from the agreed audit findings): wording fixes F1, F2/F24, F3, F4, F5, F6, F7, F8, F9, F10/F25, F11, F15, F19/F20 in paper, report, architecture doc, docs and README; code F10 (`frontend/src/pages/index.tsx` NO_BAND_POSES now also upward_dog, chaturanga, seated_forward), F11 (`backend/app/services/correction.py`: zero-width stripping in `_normalise` only, new Hindi/Bengali screen terms, English "strain"), comment/docstring fixes F14/F18. Tests (agent, codespace): backend 128 passed (108 before + 20 new), offline parity 0 mismatches, tsc and next build pass. Lead re-checks: `tests/test_safety_screen.py` 54 passed locally, py_compile ok, the "cannot fire" claim (warrior_2, plank, tree) re-derived from the band table. PDFs rebuilt: paper 10 pages, report 24, architecture doc 13.
+
+Re-verification verdicts (Part 2): F27 no Next.js advisory applies (Pages Router on Vercel, no next/image, no middleware/rewrites/server actions); Capacitor 8.5.1 patch optional, later. F28 CVE-2025-32434 does not apply (weights_only=True only); LOW. F29 first audit right (retired 09/14/26, qwen3.8-27b is Preview). F26 first audit WRONG: official CVF page says pages 6138-6147, bib is right (lead confirmed by curl). F21 adding eslint config alone does not break the build, config plus eslint packages DOES (landing.tsx errors): no change. Groq: no test measures any benefit; no key = reviewed template; live check gave English paraphrased, Hindi identical to template.
+
+STILL NEEDS THE USER: (1) go to commit + push (a push touching backend/ or README.md redeploys the Space, index.tsx redeploys Vercel; then run `bash backup/verify_live.sh`); no Co-Authored-By trailer; (2) Groq key: keep or unset (product decision, user asked whether it is needed at all); (3) F23 latency 967/1,266 ms has no source: re-measure with planning/live_check/replay_live.py or reword; (4) unused paper/fig_chart_policy.tex: leave or delete; (5) new Hindi/Bengali screen terms are not native-speaker reviewed (they only over-block paraphrases, harmless); (6) README/paper now say the 3 extra poses get neutral limbs, true only after the Vercel deploy of index.tsx.

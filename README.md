@@ -29,10 +29,10 @@ A yoga coach that watches your form through the camera, recognises the pose you 
 ## ✨ Features
 
 * **Pose recognition and form score** from a live camera, with per-joint cues ("straighten your left knee") coloured on a skeleton overlay.
-* **Honest about what it cannot see.** Joints the camera cannot see are neither scored nor coached.
+* **Honest about what it cannot see.** Joints the camera cannot see are not coloured, corrected or named in a cue (the server's overall form score still uses all 15 angles).
 * **Not-one-of-my-poses veto.** A second model refuses to name poses outside the app's vocabulary instead of guessing.
 * **Flow check.** A skeleton-graph network (ST-GCN) gives a second opinion on held poses over the last 2.4 seconds.
-* **Personal range of motion.** A 15-second calibration widens the "correct" band to your own body (stored only in your browser).
+* **Personal neutral-stance tolerance.** A 15-second standing calibration records your joint angles (widened by 15 degrees) and then forgives deviations toward your standing angles in every pose (stored only in your browser).
 * **Works on budget phones.** A pose-engine fallback ladder survives GPU drivers that crash the standard engine, and an on-device coach keeps working offline.
 * **Three languages, screened wording.** Reviewed templates, optional LLM paraphrase behind a safety screen, never "push through pain".
 * **Installable.** PWA, Capacitor Android wrapper and an Expo companion app.
@@ -52,7 +52,7 @@ camera ─▶ MediaPipe Pose (in the browser) ─▶ 33 landmarks ─▶ 15 join
   ported line for line, answers instantly ("basic mode")
         │
         ▼
-  visibility-aware scoring: joints the camera cannot see are neither scored nor coached
+  visibility-aware feedback: joints the camera cannot see get no per-joint colour or cue
         │
         ▼
   coaching: reviewed templates (+ optional LLM paraphrase behind safety filters) ─▶ screen + speech
@@ -87,7 +87,7 @@ Training and validation accuracies printed by the trainers come from a random fr
 
 Standard methods (k-NN, SVM, random forest, plain MLP) trained on the same data and scored on the same photos are in section 13 of `docs/BENCHMARKS.md`: a random forest beats the cascade on photos from the training sources (85.3% vs 78.9%) but is the weakest method on a wild photo set from another source (35.0% vs 55.3%), so no single method wins everywhere.
 
-⚠️ Known limits are listed in section 7 of `docs/BENCHMARKS.md` and in `docs/REPO_AUDIT_2026-10-07.md`. In short: no live-person accuracy study yet; mountain, cobra and child's pose are weak; Tree and Lunge have no angle bands, so their per-joint colours are neutral; the form score is nearly blind to arm errors.
+⚠️ Known limits are listed in section 7 of `docs/BENCHMARKS.md` and in `docs/REPO_AUDIT_2026-10-07.md`. In short: no live-person accuracy study yet; mountain, cobra and child's pose are weak; Tree, Lunge, upward dog, chaturanga and seated forward have no angle bands, so their per-joint colours are neutral; the form score is nearly blind to arm errors.
 
 ## 🗂️ Repository layout
 
@@ -129,7 +129,7 @@ python3 backend/tools/offline_parity.py
 
 ## 🛡️ Safety
 
-AsanaAI gives general guidance and is **not medical advice**. Cues are built from reviewed templates and never ask you to push further. If the optional LLM paraphrase is enabled, a post-generation screen rejects English wording such as "push", "force", "pain" or "further"; that screen is a list of English words, so Hindi and Bengali paraphrases are not covered by it (known gap, see `docs/REPO_AUDIT_2026-10-07.md`).
+AsanaAI gives general guidance and is **not medical advice**. Cues are built from reviewed templates and never ask you to push further. If the optional LLM paraphrase is enabled, a post-generation screen rejects wording such as "push", "force", "pain" or "further"; that screen is a fixed term list (English plus Hindi and Bengali lists) and does not catch transliterations or paraphrases that avoid the listed terms.
 
 ## 👥 Team
 

@@ -98,7 +98,7 @@ Model repository & Hugging Face Hub & Stores weights and class encoders; the ser
 \begin{enumerate}
 \item \textbf{Privacy by construction.} The request carries 15 joint angles, or 60 frames of landmark coordinates, never pixels. There is no code path that uploads an image.
 \item \textbf{Small models on a CPU.} The two pose MLPs have 0.36\,M parameters each and the ST-GCN 0.89\,M; all three weight files together are 6.6\,MB. The server needs no GPU.
-\item \textbf{Abstain rather than guess.} A second model can veto a pose name (``not one of my poses''); joints the camera cannot see are neither scored nor coached; the sequence model only speaks when it is confident.
+\item \textbf{Abstain rather than guess.} A second model can veto a pose name (``not one of my poses''); joints the camera cannot see get no per-joint colour, correction or cue; the sequence model only speaks when it is confident.
 \item \textbf{Graceful degradation.} Every layer has a fallback: three pose engines, an on-device coach when the server is asleep, the original decision path if the gate model fails to load, and a reviewed template if the language model is unavailable or produces an unsafe sentence.
 \item \textbf{Roles for each component.} Neural networks name the pose and judge form; the rule engine supplies per-joint corrections because they are defined by reference angle bands; the language model may only rewrite a reviewed sentence.
 \end{enumerate}
@@ -108,7 +108,7 @@ Model repository & Hugging Face Hub & Stores weights and class encoders; the ser
 \begin{figure}[p]
 \centering
 \resizebox{24.5cm}{!}{\input{../../report/fig_arch}}
-\caption{End-to-end architecture. Everything on the left runs in the browser: the camera frame is converted to 33 landmarks by a pose engine chosen automatically, hidden joints are masked, and only numbers are sent. The server holds three small neural networks and a rule engine. Dashed arrows show the offline path, in which an on-device port of the rule engine keeps a basic mode working.}
+\caption{End-to-end architecture. Everything on the left runs in the browser: the camera frame is converted to 33 landmarks by a pose engine chosen automatically, hidden joints are masked in the feedback, and only numbers are sent. The server holds three small neural networks and a rule engine. Dashed arrows show the offline path, in which an on-device port of the rule engine keeps a basic mode working.}
 \label{fig:arch}
 \end{figure}
 \end{landscape}
@@ -172,7 +172,7 @@ Every angle is the planar angle at a \emph{vertex} landmark between two other la
 \emph{Why $z=0$.} MediaPipe's depth is a monocular relative estimate that is only reliable at a fixed camera distance and framing. The angle models therefore use the planar angles, which the browser can compute cheaply and identically on any camera. The ST-GCN, in contrast, receives the full $(x,y,z)$ coordinates (Section~\ref{sec:stgcn}).
 
 \subsection{Visibility handling}
-The estimator's per-landmark visibility is smoothed (exponential average) with hysteresis: a landmark becomes hidden when its smoothed visibility falls below 0.4 and visible again only above 0.6, so a joint on the edge does not flicker. Each angle feature depends on a fixed set of landmarks (the three landmarks of Table~\ref{tab:features}; the neck angle depends on the nose, both shoulders and both hips), so a hidden landmark invalidates exactly the features built on it; for example, a hidden left elbow (landmark 13) invalidates \code{elbow\_l} and \code{shoulder\_l}. Hidden joints are not scored, not coached, and are drawn faint; the interface states which joints it is not checking.
+The estimator's per-landmark visibility is smoothed (exponential average) with hysteresis: a landmark becomes hidden when its smoothed visibility falls below 0.4 and visible again only above 0.6, so a joint on the edge does not flicker. Each angle feature depends on a fixed set of landmarks (the three landmarks of Table~\ref{tab:features}; the neck angle depends on the nose, both shoulders and both hips), so a hidden landmark invalidates exactly the features built on it; for example, a hidden left elbow (landmark 13) invalidates \code{elbow\_l} and \code{shoulder\_l}. Hidden joints get no per-joint colour, correction or cue (the server's form score still uses all 15 angles) and are drawn faint; the interface states which joints it is not checking.
 
 \subsection{Skeleton buffer for the sequence model}
 The ST-GCN needs 60 consecutive frames at the rate it was trained on (about 25\,fps, a 2.4\,s window). A time-stamped buffer is filled from \emph{every} camera result (not from the slower server loop), keeps the last 4\,s, and returns a window resampled to exactly 60 frames at 25\,fps by linear interpolation. A landmark with visibility below 0.5 keeps its last good position; if the camera stalls for more than 250\,ms inside the window the window is invalid and the app shows ``static check'' instead of a sequence answer.
@@ -189,8 +189,8 @@ The interface draws the skeleton over the camera view (sage: inside the referenc
 \begin{subfigure}[t]{0.19\textwidth}\centering\includegraphics[width=\linewidth]{ui_chair_hi.jpg}\caption{Hindi cue, amber}\end{subfigure}\hfill
 \begin{subfigure}[t]{0.19\textwidth}\centering\includegraphics[width=\linewidth]{ui_warrior_bn_dark.jpg}\caption{Bengali, dark theme}\end{subfigure}\hfill
 \begin{subfigure}[t]{0.19\textwidth}\centering\includegraphics[width=\linewidth]{ui_guided_wrong.jpg}\caption{Guided: wrong pose}\end{subfigure}\hfill
-\begin{subfigure}[t]{0.19\textwidth}\centering\includegraphics[width=\linewidth]{oc_plank_hidden.jpg}\caption{Hidden joints not judged}\end{subfigure}
-\caption{The deployed interface on a POCO M7 Pro, with a credited Wikimedia photo standing in for the camera. (a)~Trikonasana with the posture-score ring and the ``for your body'' personal score. (b)~Utkatasana: the cue in Hindi, a score in amber, and a chip naming the joints not checked. (c)~Virabhadrasana~II, Bengali, dark theme. (d)~Guided mode with Vrikshasana selected while a Warrior~II photo is shown: the score is withheld and the app names the pose it sees. (e)~Plank in guided mode: hidden limbs are drawn faint and are neither scored nor coached. Photos: Kennguru (a, b, e; CC BY 3.0), lululemon athletica (c, d; CC BY 2.0), via Wikimedia Commons.}
+\begin{subfigure}[t]{0.19\textwidth}\centering\includegraphics[width=\linewidth]{oc_plank_hidden.jpg}\caption{Hidden joints not coached}\end{subfigure}
+\caption{The deployed interface on a POCO M7 Pro, with a credited Wikimedia photo standing in for the camera. (a)~Trikonasana with the posture-score ring and the ``for your body'' personal score. (b)~Utkatasana: the cue in Hindi, a score in amber, and a chip naming the joints not checked. (c)~Virabhadrasana~II, Bengali, dark theme. (d)~Guided mode with Vrikshasana selected while a Warrior~II photo is shown: the score is withheld and the app names the pose it sees. (e)~Plank in guided mode: hidden limbs are drawn faint and get no per-joint colour or cue. Photos: Kennguru (a, b, e; CC BY 3.0), lululemon athletica (c, d; CC BY 2.0), via Wikimedia Commons.}
 \end{figure}
 
 %==========================================================================
@@ -287,7 +287,7 @@ Two checkpoints of this architecture are used together. The \textbf{namer} is th
 \node[bx,text width=3.0cm] (nm) at (4.2,1.6) {\textbf{Namer} (\vfour)\\ top pose and its class distribution};
 \node[bx,text width=3.0cm] (gt) at (4.2,-1.6) {\textbf{Gate}\\ class distribution, form logit, deviations};
 \node[dm,text width=2.4cm] (d1) at (8.7,-1.6) {Gate's top class is \texttt{\scriptsize transition/ unknown}?};
-\node[ox,text width=4.6cm] (yes) at (13.0,1.6) {\textbf{Pose $=$ namer's top class}\\ form score $=$ gate's form head\\ per-joint deviations $=$ distance outside the pose's angle bands (none for Tree and Lunge)};
+\node[ox,text width=4.6cm] (yes) at (13.0,1.6) {\textbf{Pose $=$ namer's top class}\\ form score $=$ gate's form head\\ per-joint deviations $=$ distance outside the pose's angle bands (none for Tree, Lunge, upward dog, chaturanga, seated forward)};
 \node[rx,text width=4.6cm] (no) at (13.0,-3.6) {\textbf{No pose recognised}\\ neutral score, no per-joint corrections};
 \draw[ar] (ang.east) -- ++(0.7,0) |- (nm.west);
 \draw[ar] (ang.east) -- ++(0.7,0) |- (gt.west);
@@ -309,12 +309,12 @@ if pose == "transition/unknown":
     return no_pose_result                      # neutral score, zero deviations
 form      = sigmoid(gate_correctness_logit)    # form score from the gate
 if pose has angle bands:   deviations = distance_outside_bands(pose, angles)
-else:                      deviations = zeros  # Tree and Lunge: no per-joint claims
+else:                      deviations = zeros  # no bands: no per-joint claims
 \end{lstlisting}
 The response also reports the namer's top three candidates and the gate's view (\code{cascade}: \code{active}, \code{gated}, \code{gate\_pose}, \code{gate\_other\_prob}, and the sources of the score and deviations), so a client can show ambiguity honestly. If the gate cannot be loaded, or the switch is off, the endpoint falls back to the original path (the namer plus the rule engine's vote) and says so in the response.
 
 \subsection{The rule engine and per-joint corrections}
-Each pose has a table of reference angle bands, for example for Downward Dog: knee in $[110^\circ,180^\circ]$, shoulder in $[95^\circ,180^\circ]$, hip in $[20^\circ,140^\circ]$. The \emph{deviation} of a joint is the distance in degrees outside its band (zero if inside); the rule score is $1-\bar d/45^\circ$ clipped to $[0,1]$. The vocabulary has 19 poses (mountain, upward salute, downward dog, plank, cobra, child, seated staff, seated easy, tree, warrior I, warrior II, lunge, standing forward fold, halfway lift, chair, table top, standing, triangle, corpse); 17 have bands. Tree and Lunge have no bands, so the system makes no per-joint claim for them and draws neutral limbs. Because the learned deviation head is the weakest of the three, joint-level corrections and limb colours come from the bands wherever they exist. The same table is implemented in Python (server) and TypeScript (basic mode).
+Each pose has a table of reference angle bands, for example for Downward Dog: knee in $[110^\circ,180^\circ]$, shoulder in $[95^\circ,180^\circ]$, hip in $[20^\circ,140^\circ]$. The \emph{deviation} of a joint is the distance in degrees outside its band (zero if inside); the rule score is $1-\bar d/45^\circ$ clipped to $[0,1]$. The band table has 19 poses (mountain, upward salute, downward dog, plank, cobra, child, seated staff, seated easy, tree, warrior I, warrior II, lunge, standing forward fold, halfway lift, chair, table top, standing, triangle, corpse); 17 have bands. Tree and Lunge have empty band lists. The pose models output 23 classes (22 poses and transition/unknown); upward dog, chaturanga and seated forward are among them but are deliberately absent from the band table, because too few photos exist to fit bands. For these five poses the system makes no per-joint claim and draws neutral limbs. Because the learned deviation head is the weakest of the three, joint-level corrections and limb colours come from the bands wherever they exist. The same table is implemented in Python (server) and TypeScript (basic mode).
 
 \subsection{The ST-GCN sequence model}\label{sec:stgcn}
 \paragraph{Why a graph network.} A skeleton is not a grid: its joints are connected in a fixed way. A spatial-temporal graph convolutional network (ST-GCN) treats the 33 MediaPipe landmarks as the nodes of a graph whose edges are the bones, and slides a temporal filter over 60 frames, so each joint's features are mixed with its anatomical neighbours and with its own recent past.
@@ -392,7 +392,7 @@ Head (256$\to$128$\to9$) & \multicolumn{3}{c}{} & 34,313 \\ \midrule
 On screen & Produced by \\ \midrule
 Pose name & Namer, unless the gate vetoes (then ``not recognised''); in basic mode, the rule engine \\
 Posture score (ring) & Gate's form head; ``for your body'' score from the personal calibration \\
-Limb colours and per-joint cue & Rule-engine angle bands (none for Tree and Lunge); hidden joints excluded \\
+Limb colours and per-joint cue & Rule-engine angle bands (none for Tree, Lunge, upward dog, chaturanga, seated forward); hidden joints excluded \\
 Flow check / static check & ST-GCN if its confidence passes the threshold, otherwise ``static check'' \\
 Coaching sentence & Template $\to$ optional language-model paraphrase $\to$ safety screen \\
 Wrong-pose card (guided mode) & Detected pose differs from the chosen target pose \\ \bottomrule
@@ -413,7 +413,7 @@ Bodies differ, so a joint inside its owner's comfortable range is ``different'',
 \end{figure}
 
 \subsection{Visibility-aware scoring}
-Instead of guessing hidden joints, the system abstains: landmarks with low smoothed visibility are excluded from the score, from the per-joint cue and from the limb colouring, and the interface lists what is not being checked. (A server hook for mesh-based recovery of hidden joints exists in the code but is not used by the deployed app, because it would need the camera image, which never leaves the device.)
+Instead of guessing hidden joints, the system abstains: landmarks with low smoothed visibility are excluded from the per-joint cue and from the limb colouring (and, in the offline basic mode, from the score; the server's form score still uses all 15 angles), and the interface lists what is not being checked. (A server hook for mesh-based recovery of hidden joints exists in the code but is not used by the deployed app, because it would need the camera image, which never leaves the device.)
 
 \subsection{Safe, multilingual coaching}
 \begin{figure}[ht]

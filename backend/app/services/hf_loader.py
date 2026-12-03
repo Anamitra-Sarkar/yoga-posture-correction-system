@@ -49,9 +49,7 @@ def initialize_models():
         # real-world imagery and costs same-shoot video accuracy (photos_x2000
         # scores 47.8% photo / 65.9% held-out video; photos_x1 is 30.8% /
         # 84.3%). x2000 is chosen because the app is judged on arbitrary users
-        # in arbitrary rooms, which is the diverse-imagery condition -- the
-        # held-out videos are 3 clips from the same 12-video shoot and flatter
-        # a model that has memorised that production style.
+        # in arbitrary rooms, which is the diverse-imagery condition.
         # mlp_3head_v4_photos_x365.pth is the balanced alternative.
         #
         # Encoder verified identical in content AND order to the previous

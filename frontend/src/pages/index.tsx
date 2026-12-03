@@ -226,7 +226,8 @@ const POSE_LIBRARY: { id: PresetPoseId; icon: string }[] = [
 // All CC-BY / CC-BY-SA licensed from Wikimedia Commons; attribution shown
 // inline per license terms.
 // Poses the backend rule engine has no angle bands for (backend/app/utils/rules_classifier.py `_POSE_FEATURE_BANDS`): no per-joint colouring.
-const NO_BAND_POSES = new Set<string>(["tree_pose", "lunge_pose"]);
+// tree_pose and lunge_pose have empty band lists; chaturanga, seated_forward and upward_dog are deliberately absent from the table.
+const NO_BAND_POSES = new Set<string>(["tree_pose", "lunge_pose", "upward_dog", "chaturanga", "seated_forward"]);
 
 const POSE_REFERENCE_IMAGES: { [key: string]: { src: string; credit: string } } = {
   warrior_2: { src: "/pose-images/warrior_2.jpg", credit: "lululemon athletica, CC BY 2.0, via Wikimedia Commons" },
@@ -2197,7 +2198,7 @@ export default function Dashboard() {
         (window as any).customApiUrl = apiURL;
       }
 
-      // 5. Invoke 13-stage pipeline processing step with 500ms (2fps) throttling
+      // 5. Invoke the pipeline processing step with 500ms (2fps) throttling
       const now = Date.now();
       if (now - lastApiCallTime.current < API_THROTTLE_MS) {
         canvasCtx.restore();
@@ -2258,7 +2259,7 @@ export default function Dashboard() {
       // every joint would flicker red/green frame to frame.
       if (motionState === "transitioning") return "neutral";
       if (activePose === "transition/unknown") return "neutral";
-      // Tree and Lunge have no angle bands, so no per-joint check exists for them: draw neutral limbs, not an
+      // Poses without angle bands (NO_BAND_POSES) have no per-joint check: draw neutral limbs, not an
       // all-correct green and not a guess from the (near-chance) learned deviation head.
       if (NO_BAND_POSES.has(activePose)) return "neutral";
 

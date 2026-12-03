@@ -12,7 +12,7 @@
 \node[dev] (eng) at (3.4,0)  {Pose engine\\ GPU $\rightarrow$ CPU worker $\rightarrow$ WASM};
 \node[dev] (lm)  at (6.8,0)  {33 landmarks $(x,y,z,v)$\\ visibility smoothing};
 \node[dev] (loc) at (0,-2.0) {Basic mode (offline)\\ on-device rule engine};
-\node[dev] (ang) at (3.4,-2.0) {15 joint angles ($z{=}0$), hidden joints masked, range profile};
+\node[dev] (ang) at (3.4,-2.0) {15 joint angles ($z{=}0$), hidden joints flagged, range profile};
 \node[dev] (buf) at (6.8,-2.0) {Skeleton buffer\\ 60 frames, 25\,fps, pelvis-centred};
 \node[ui]  (uin) at (3.4,-4.0) {Interface: skeleton overlay (coral / amber / sage), score ring, coaching cue in English / Hindi / Bengali, optional voice};
 % ---- on the server
@@ -29,7 +29,7 @@
 \draw[ar,line width=1.2pt] (buf.east)-- node[above,lab,pos=0.35]{60-frame window} (stg.west);
 \draw[ar] (cas)--(rul);
 \draw[ar] (rul.east)--(coa.north west);
-\draw[ar] (stg.east)--(coa.south west);
+\draw[ar,dashed] (stg.east)--(coa.south west) node[lab,pos=0.5,below right]{display only};
 \draw[ar] (coa.south) |- node[above,lab,pos=0.78]{score, cue, joints} (uin.east);
 \draw[ar,dashed] (loc.south) |- (uin.west);
 % ---- zones

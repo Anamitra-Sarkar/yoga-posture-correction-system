@@ -235,7 +235,7 @@ def analyse_frame(data: FrameInput):
         if data.world_angles is not None and len(data.world_angles) == 15:
             world_angles_dict = {FEATURE_NAMES[idx]: data.world_angles[idx] for idx in range(15)}
 
-        # Pose cascade (off unless ENABLE_POSE_CASCADE=1 AND the gate checkpoint loaded). When active, the live MLP
+        # Pose cascade (active when ENABLE_POSE_CASCADE is on, the default in config.py, AND the gate checkpoint loaded). When active, the live MLP
         # names the pose, a second 3-head MLP screens "is this one of my poses?" and supplies the form score, and
         # the rule engine no longer overrides either on the pose NAME. Otherwise: the original hybrid path, unchanged.
         cascade_info = None

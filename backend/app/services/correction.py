@@ -10,9 +10,9 @@ logger = logging.getLogger(__name__)
 # Stage-3 safety screen. A language-model paraphrase containing any of these words is thrown away and the reviewed template
 # is kept. Over-blocking is harmless (the template is the safe fallback); under-blocking is the risk.
 #
-# English list: unchanged since the first version. It is applied to EVERY language (a model can answer a Hindi request with an
-# English word in it).
-FORBIDDEN_EN = ["push", "force", "hurt", "pain", "stretch more", "further"]
+# English list: the first version plus "strain" (added after the 2026-12-02 audit; no reviewed sentence uses it). It is
+# applied to EVERY language (a model can answer a Hindi request with an English word in it).
+FORBIDDEN_EN = ["push", "force", "hurt", "pain", "stretch more", "further", "strain"]
 
 # Hindi and Bengali equivalents (push / force / pain / hurt / stretch more / further), reviewed by the team's native speaker of
 # Hindi and Bengali and shipped 2026-10-07: see docs/SAFETY_SCREEN_HI_BN_REVIEW.md. Matching is a case-insensitive substring match after normalisation
@@ -23,17 +23,28 @@ FORBIDDEN_HI = [
     "दर्द", "पीड़ा", "चोट",                                  # pain, suffering, injury / hurt
     "ज़ोर", "ज़बरदस्ती", "जबरन", "धक्का", "धकेल",               # force / effort, forcibly, shove, push
     "और खींच", "ज़्यादा खींच", "और तान", "और आगे", "और दूर",    # pull / stretch more, further ahead / away
+    # Added after the 2026-12-02 audit, NOT yet reviewed by the native speaker: transliterated English (push, force, stretch,
+    # pain, strain) and native forms (forcibly, stretch / strain, discomfort). None appears in a reviewed sentence.
+    "पुश", "फोर्स", "स्ट्रेच", "पेन", "स्ट्रेन", "बलपूर्वक", "खिंचाव", "तकलीफ",
 ]
 FORBIDDEN_BN = [
     "ব্যথা", "যন্ত্রণা", "আঘাত", "চোট",                        # pain, agony, injury / blow, hurt
     "জোর", "জবরদস্তি", "ঠেল",                                # force, coercion, push
     "আরও টান", "আরো টান", "আরও প্রসারিত", "আরো প্রসারিত",     # pull / stretch more
     "আরও সামনে", "আরো সামনে", "আরও এগিয়ে", "আরো এগিয়ে", "আরও দূরে", "আরো দূরে",   # further forward / away
+    # Added after the 2026-12-02 audit, NOT yet reviewed by the native speaker: transliterated English (push, force, stretch,
+    # pain, strain) and native forms (shove, forcibly, stretching, suffering). None appears in a reviewed sentence.
+    "পুশ", "ফোর্স", "স্ট্রেচ", "পেইন", "স্ট্রেন", "ধাক্কা", "বলপূর্বক", "প্রসারণ", "কষ্ট",
 ]
 
 
+# Zero-width characters (ZWSP, ZWNJ, ZWJ, word joiner, BOM) are removed from the screen's normalised copy only, so they cannot
+# hide a listed word. ZWNJ/ZWJ are legitimate inside Devanagari and Bengali words; the text returned to the user keeps them.
+_ZERO_WIDTH = dict.fromkeys(map(ord, "\u200b\u200c\u200d\u2060\ufeff"))
+
+
 def _normalise(text: str) -> str:
-    t = unicodedata.normalize("NFD", text).lower().replace("\u093c", "")   # drop the Devanagari nukta
+    t = unicodedata.normalize("NFD", text.translate(_ZERO_WIDTH)).lower().replace("\u093c", "")   # drop the Devanagari nukta
     return " ".join(unicodedata.normalize("NFC", t).split())
 
 
