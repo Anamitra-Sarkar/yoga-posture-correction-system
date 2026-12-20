@@ -1,0 +1,25 @@
+\section{Related Work}\label{sec:related}
+\runin{Recognition and feedback.} Yoga-82 provides 82 poses with a three-level hierarchy \cite{verma2020yoga82}; 3DYoga90 adds 90 poses as RGB video and 3-D skeleton sequences \cite{kim2023yoga90}; recent classifiers report 96.09\% on a 16-pose image set \cite{mohiuddin2025skeleton} and 90.7\% top-1 on Yoga-82 with joint-level correction from a single image \cite{chi2026sage}. These are static, single-frame results on random or standard splits, with no measure of false alarms on poses outside the vocabulary. Table~\ref{tab:related} compares recent feedback systems using only what their abstracts or full text report; beyond yoga, on-device pose estimation has been validated clinically for resistance training \cite{heo2026ondevice}, and a benchmark of correct and incorrect isometric poses provides labelled form data \cite{jaiswal2025isometric}.
+
+\runin{Temporal modelling, occlusion and evaluation.} ST-GCN applies graph convolution over a skeleton and temporal convolution over time \cite{yan2018stgcn}; pose transition in yoga has been posed as a generation task \cite{dittakavi2025pose2pose}. Mesh-recovery models fit a body model \cite{loper2015smpl} and, like CLIFF \cite{li2022cliff}, can place hidden joints plausibly but need the image; we measure CLIFF against a left--right mirror (Section~\ref{sec:rq3}). Leakage inflates results across fields \cite{kapoor2023leakage}; selective classification lets a classifier abstain \cite{geifman2017selective}, which is the role of our ``not one of mine'' veto.
+
+\begin{table*}[t]
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\caption{What recent systems report (from their abstracts or full text as cited; n/r = not reported in the sources we read, n/a = not applicable). The last row is this work.}\label{tab:related}
+\begin{tabularx}{\textwidth}{@{}L{2.6cm}L{4.2cm}L{2.5cm}L{4.6cm}Y@{}}
+\toprule
+System & Sensing and hardware & Temporal modelling & Personalisation, hidden joints, safety of generated advice & Reported evaluation \\ \midrule
+GTA-Net \cite{yuan2025gtanet} & camera + IoT, 3-D pose; sports, not yoga & GCN + TCN & hidden joints: robustness to occlusion reported; safety n/a; personalisation n/r & MPJPE on Human3.6M, HumanEva-I, MPI-INF-3DHP \\
+Posture Guard \cite{sathyapriya2026posture} & IMU wearable (MPU6050, ESP8266) & immobility timing & hidden joints n/a; others n/r & $\sim$90\% posture detection accuracy \\
+Smart Yoga Mat \cite{kamble2026yogamat} & webcam + ultrasonic sensor; MediaPipe angles vs.\ stored references & n/r & all n/r & ``high detection accuracy'' (no figure) \\
+Smart Yoga Mat (AI) \cite{saravanapandian2025mat} & pressure, humidity, temperature sensors; MLP & n/r & personalisation: session adapted to user state; hidden joints n/a; safety n/r & n/r \\
+YogaVR \cite{srinivasakumar2025yogavr} & VR headset, PoseNet on a camera robot & n/r & personalisation: recommendations; hidden joints: multi-angle camera; safety n/r & acceptance 8.1/10 ($n{=}30$) \\
+PosePilot \cite{gadhvi2025posepilot} & edge devices; LSTM, BiLSTM + attention & recurrent & all n/r & n/r \\
+Haldar \cite{haldar2026framework} & edge AI; CNN-LSTM; quantisation & recurrent & all n/r & no figures in abstract \\
+Vallabhaneni \cite{vallabhaneni2026hybrid} & vision + IMU; GCN, LSTM, attention & LSTM on IMU & personalisation: user-specific features; others n/r & accuracy and false-alarm rate (abstract) \\
+SAGE-Yoga \cite{chi2026sage} & single RGB image & none & all n/r & 90.7\% top-1 on Yoga-82 \\
+Aggarwal \cite{aggarwal2026chair} & MoveNet Thunder; chair yoga & n/r & personalisation: lower-body disability; others n/r & n/r \\
+FormCoach \cite{zuo2025formcoach} & vision--language model; 22 exercises & n/r & personalisation: personalised corrections; safety: substantial gaps vs.\ humans; hidden joints n/r & rubric-based benchmark \\ \midrule
+AsanaAI (this work) & browser landmarks only, CPU server; commodity phone or laptop & skeleton-graph flow check on 60 frames & personal range profile; feedback skips hidden joints; term-screened templates, English/Hindi/Bengali & held-out photos and videos, false-alarm rate, standard baselines \\ \bottomrule
+\end{tabularx}
+\end{table*}

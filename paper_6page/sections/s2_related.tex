@@ -1,0 +1,4 @@
+\section{Related Work}\label{sec:related}
+\runin{Recognition and feedback.} Yoga-82 provides 82 poses with a three-level hierarchy \cite{verma2020yoga82}; 3DYoga90 adds 90 poses as RGB video and 3-D skeleton sequences \cite{kim2023yoga90}; recent classifiers report 90.7\% top-1 on Yoga-82 with joint-level correction from a single image \cite{chi2026sage}.
+
+\runin{Temporal modelling, occlusion and evaluation.} ST-GCN applies graph convolution over a skeleton and temporal convolution over time \cite{yan2018stgcn}; pose transition in yoga has been posed as a generation task \cite{dittakavi2025pose2pose}. Mesh-recovery models fit a body model \cite{loper2015smpl} and, like CLIFF \cite{li2022cliff}, can place hidden joints plausibly but need the image; we measure CLIFF against a left--right mirror (Section~\ref{sec:rq3}). Leakage inflates results across fields \cite{kapoor2023leakage}, and selective classification lets a classifier abstain \cite{geifman2017selective}.

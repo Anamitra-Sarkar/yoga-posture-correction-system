@@ -1,0 +1,90 @@
+\section{Results}\label{sec:results}
+\subsection{RQ1: naming poses on held-out photos}\label{sec:rq1}
+\begin{table}[!tb]
+\centering\scriptsize\setlength{\tabcolsep}{3.5pt}
+\caption{Frame-level naming on two held-out sets (bold: best in column). Public: 1{,}685 photos from the training sources (1{,}037 of other poses). Wild: 103 Commons photos from another source, out-of-fold. $^\dagger$single earlier run.}\label{tab:frame}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Public held-out} & Wild \\
+Method & Overall & False alarm & Poses pass & Overall \\ \midrule
+Rule engine only & 36.9\% & 78.3\% & 0 & 37.9\% \\
+Logistic regression$^\dagger$ & 29.7\% & 95.8\% & 1 & -- \\
+$k$-NN & 58.6\% & 55.7\% & 1 & 50.5\% \\
+SVM (RBF) & 58.4\% & 56.2\% & 3 & 52.4\% \\
+Plain MLP & 80.9\% & 19.1\% & 3 & 47.6\% \\
+Random forest & \textbf{85.3\%} & \textbf{9.8\%} & \textbf{7} & 35.0\% \\
+Namer alone & 42.9\% & 81.5\% & 1 & \textbf{60.2\%} \\
+Gate model alone & 79.6\% & 22.6\% & 3 & 49.5\% \\
+Average of namer and gate & 65.2\% & 47.7\% & 5 & -- \\
+Veto lifted when rules agree & 65.9\% & 42.3\% & 5 & -- \\
+Cascade (ours) & 78.9\% & 20.8\% & \textbf{7} & 55.3\% \\ \bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{tab:frame} and Fig.~\ref{fig:charts}a compare the cascade, its components and five standard classifiers on the 1{,}685 held-out public photos and on the wild set. The cascade names the pose on 78.9\% of the photos with a 20.8\% false-alarm rate and seven poses at recall and precision $\ge0.70$ (chair, corpse, downward dog, tree, triangle, upward dog, Warrior~II), against 36.9\%, 78.3\% and none for the rule engine alone. The veto is what matters: the namer alone recalls poses well but accepts nearly everything (81.5\% false alarms), and the gate model alone is accurate but passes fewer poses (three). The decision rule was chosen on a validation half of the photos (79.3\%, 20.1\%, three poses) and held on the untouched half (78.6\%, 21.6\%, four poses).
+
+\runin{A result against our design.} A random forest on the same 15 angles beats the cascade on photos from the training sources (85.3\% against 78.9\%, 9.8\% against 20.8\% false alarms), and not through memorisation: only 0.3\% of the held-out photos lie within 0.05 (standardised angle units) of a training photo, and the lead holds in every quartile of distance to the nearest training photo, including the farthest (84.6\% against 77.0\%). On the wild set the ranking reverses: the forest is the weakest learned method (35.0\%), 13--25 points below every other learned method, and the cascade (55.3\%) is within five points of the best (60.2\%). A plain MLP matches the residual gate on public photos (80.9\% against 79.6\%), so the residual trunk is not what buys accuracy; the 3-head design adds the form and deviation outputs from one small forward pass. No single classifier is best on both sources; the cascade is within seven points of the best on each.
+
+\runin{Why random splits mislead.} A model of the same architecture trained and validated on a random split, as is common, reached 91.5\% validation accuracy but named only 26.8\% of 422 unseen photos, and an ST-GCN validated the same way reached 82.6\% validation accuracy but only 11.6\% macro recall on held-out videos.
+
+
+\begin{figure*}[t]
+\centering
+\begin{subfigure}[t]{0.32\textwidth}\centering\input{fig_chart_baseline}\caption{Frame-level methods, public vs.\ wild}\end{subfigure}\hfill
+\begin{subfigure}[t]{0.32\textwidth}\centering\input{fig_chart_stgcn}\caption{Flow check, held-out videos, per pose}\end{subfigure}\hfill
+\begin{subfigure}[t]{0.32\textwidth}\centering\input{fig_chart_rate_new}\caption{Flow check vs.\ input rate}\end{subfigure}
+\caption{(a)~Overall accuracy of the methods of Table~\ref{tab:frame} on the two held-out sets (Rules: rule engine only; Namer, Gate: each model alone; MLP: plain MLP; Forest: random forest). (b)~Per-pose recall and precision of the temporal network on videos it never trained on (dashed: 0.70 bar; Warrior~II and plank have few windows). (c)~Macro recall on a 12-video subset of the held-out videos (2{,}682 windows) when the 60-frame buffer is filled at different rates.}
+\label{fig:charts}
+\end{figure*}
+
+\subsection{RQ2: the skeleton-graph temporal network}\label{sec:rq2}
+On three folds split by video, the network reaches 82.2\% overall; because 60\% of the 8{,}002 windows are transition/unknown this flatters it, so we also report 78.0\% macro recall over the nine classes (76.9\% over the eight poses). Three poses clear the bar: child's pose (recall/precision $.74/.91$), corpse ($1.00/.85$) and downward dog ($.83/.77$); seated easy, tree and triangle are within about 0.07 of it (Fig.~\ref{fig:charts}b). The network is conservative: its misses go to transition/unknown, not to another pose. Warrior~II and plank fail on precision ($.26$, $.18$): 158 transition windows are called Warrior~II, and plank has only 30 windows. At the production confidence the network answers on 60.8\% of true-pose windows with 86.8\% precision.
+
+\runin{Input rate.} Re-scoring a 12-video subset of the held-out videos (2{,}682 windows) with every $k$-th frame kept shows that the network needs windows at its training rate: macro recall is 0.82 at 25\,fps and 0.81 at 12.5\,fps, then 0.51, 0.41 and 0.39 at 6.2, 3.1 and 2.1\,fps (Fig.~\ref{fig:charts}c), which is why the browser resamples every camera frame to 25\,fps.
+
+\begin{table*}[t]
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{minipage}[t]{0.575\textwidth}\centering
+\captionof{table}{Sequence models under one recipe on the held-out video folds (bold: best in column; for parameters, fewest). MR9, MR8: macro recall over the nine classes and over the eight poses; Pass: poses at recall and precision $\ge0.70$; Flow: macro recall over the 19 classes of the rule-defined movement task.}\label{tab:seq}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Model & Params & Overall & MR9 & MR8 & Pass & Flow \\ \midrule
+LSTM (2 layers) & 0.25\,M & 83.0\% & 89.5\% & 91.0\% & 4 & 53.1\% \\
+BiLSTM + attention & 0.50\,M & \textbf{87.1\%} & 89.6\% & 90.1\% & \textbf{5} & 56.8\% \\
+Temporal CNN & 1.00\,M & 81.5\% & 89.7\% & 91.4\% & 4 & 55.6\% \\
+MLP on window mean/std & \textbf{0.09\,M} & 85.3\% & \textbf{94.4\%} & \textbf{96.4\%} & \textbf{5} & \textbf{58.6\%} \\
+ST-GCN, no skeleton graph & 0.89\,M & 77.1\% & 84.8\% & 86.4\% & 4 & 48.4\% \\
+ST-GCN (ours) & 0.89\,M & 76.0\% & 86.4\% & 88.6\% & 4 & 47.7\% \\ \bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.405\textwidth}\centering
+\captionof{table}{Effect of the depth coordinate: macro recall of the same models trained with the full $(x,y,z)$ skeleton and with $z$ set to zero (bold: best in column). Held poses: nine classes; Movement: the 19-class task. At most 3{,}000 training windows per class and one seed, so the full-skeleton held-pose values differ slightly from Table~\ref{tab:seq}.}\label{tab:z}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Held poses} & \multicolumn{2}{c}{Movement} \\ \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Model & $x,y,z$ & $z{=}0$ & $x,y,z$ & $z{=}0$ \\ \midrule
+MLP on window mean/std & \textbf{94.2\%} & 59.3\% & \textbf{59.5\%} & 46.3\% \\
+Temporal CNN & 90.5\% & \textbf{70.1\%} & 56.2\% & \textbf{52.1\%} \\
+ST-GCN & 88.7\% & 28.6\% & 47.5\% & 35.9\% \\ \bottomrule
+\end{tabular}
+\end{minipage}
+\end{table*}
+
+\runin{Is the skeleton graph needed?} Table~\ref{tab:seq} trains six sequence models under one recipe on the same held-out folds. The graph helps little over the same network without it (macro recall 86.4\% against 84.8\%, overall 76.0\% against 77.1\%; differences of one or two points may be within the seed-to-seed variation, which we did not measure). Simpler models match or exceed the ST-GCN: the LSTM, BiLSTM and temporal CNN reach 89.5--89.7\% macro recall, and an 86\,k-parameter MLP on the window's mean and standard deviation, with no temporal modelling, is best (94.4\%), so held-pose recognition is largely a static-shape problem and we do not claim the graph is necessary for it. Every model over-calls Warrior~II (precision 0.23--0.30) and plank (0.10--0.40) because transition windows are labelled as poses, while transition/unknown itself has high precision (0.91--0.96). An ST-GCN fold takes about 290\,s to train on a T4, against 6--15\,s for the others. These numbers differ from the production figures above (macro recall 86.4\% against 78.0\%, overall 76.0\% against 82.2\%) because this recipe uses fewer windows, fixed epochs and class weights; only the comparison within the table matters. We keep the ST-GCN as a second opinion and as the basis for flow scores (smoothness, balance, momentum), but its evidence today is parity, not superiority.
+
+\runin{Does the network model movement?} Our labels do not allow a named-transition benchmark: of 568 consecutive hold pairs in the 24 videos, 205 are between different poses, and within 500 frames (70 transitions in 33 directional pairs) no pair occurs in three or more videos. We therefore built a rule-defined movement task: a window is a transition when its net angle change exceeds 15\textdegree/s, named by the dominant pose of its first and last third, otherwise a hold or unrecognised, leaving 19 classes (16 holds, generic transition, unrecognised, and cobra pose to downward dog) after dropping classes with fewer than 100 windows or three videos. It measures whether a model recovers rule-defined flow from the raw skeleton, not agreement with an annotator. The last column of Table~\ref{tab:seq} shows the same ordering as for held poses: the window-statistics MLP is best (58.6\% macro recall), the ST-GCN last (47.7\%), and removing the graph changes nothing measurable (48.4\%). A time-reversal test (every moving window shown forward and reversed, chance 50\%) is at chance for every model (49.9--51.1\%), so no model is shown to use the direction of time; the test is uninformative, not evidence either way. We make no claim that the network models movement; labelled transition data is the missing ingredient.
+
+\runin{Does 3D matter?} Only the sequence models are fed the depth coordinate $z$. Retraining them with $z$ set to zero (Table~\ref{tab:z}) lowers every model on both tasks: by 20 points (temporal CNN) and 35 points (MLP) on held poses, while the ST-GCN collapses from 88.7\% to 28.6\% macro recall, most windows then falling to the generic transition class; on the movement task the loss is 4 to 13 points. Depth is the largest effect we measured, larger than the choice among sequence models. Caveats: $z$ is MediaPipe's monocular relative depth, not measured depth; the figures are for 24 videos and one seed; and the live $z$ of a phone camera may differ from that of the training videos.
+
+\subsection{RQ3: hidden joints}\label{sec:rq3}
+We hid one limb with a grey box on 70 real yoga frames in four poses (141 cases) and recovered the hidden joints by mirroring and by CLIFF \cite{li2022cliff}, with MediaPipe on the clean frame as the reference. Without recovery the median joint-angle error is $17.9^\circ$. Median errors in degrees for mirror against CLIFF are 8.6 against 5.8 over all 141 cases, 5.2 against 6.1 on the 117 symmetric stances, 20.1 against 4.8 on the 24 Tree cases (asymmetric), 16.2 against 6.2 with the left leg hidden, 4.9 against 15.1 with the right arm hidden and 6.1 against 4.7 with both feet hidden (47 cases each). Neither method dominates: mirroring is better where the body is symmetric (arms, mountain, seated) and has the lowest median landmark error overall, CLIFF is better for legs, for both feet hidden and for the asymmetric Tree pose. But CLIFF costs 164\,ms per image on two CPU threads (18.7\,ms on a T4 GPU) and, decisively, needs the image, which the app never sends, so we keep the abstain policy: a hidden joint gets no per-joint colour or cue. The reference is MediaPipe on the clean frame, not motion capture, and the study is small (Section~\ref{sec:discussion}).
+
+\subsection{RQ4: form score, personal profile and efficiency}\label{sec:form}
+\runin{Form score.} No labelled good-versus-bad-form data exist for these poses, so we use a property test: on 648 held-out in-vocabulary photos, five trials each, one joint is broken by $45^\circ$. The gate's form score is high on good form (0.81) and drops in 85.0\% of trials, while the deviation head's top-ranked joint is the broken one in only 12.4\% of trials (chance 6.7\%). On the deployed endpoint with real MediaPipe angles from eight instructor clips (in the gate's training data, so this checks the deployed path, not generalisation) the mean score is 0.94 while held, 0.25 with the left knee broken and 0.92 with the left elbow broken: the score collapses for leg errors and is nearly blind to arm errors.
+
+\runin{Personal profile.} On the deployed server, a hand-built skeleton whose two hip deviations were $56^\circ$ from their bands scored 0.924 (universal). Without a profile the response carries no personal score; a profile not containing the current angles leaves it at 0.924; one containing the left hip's angle gives 0.962; both hips give 1.000; the universal score never changes. A profile spanning $0^\circ$--$180^\circ$ for every joint also gives 1.000; the profile has not been validated with users.
+
+\runin{Efficiency and hardware.} Server compute is 7--9\,ms per frame (p95 8--11\,ms) with 324\,MB peak memory for all three networks, but the round trip of 32 sequential requests from India is 967\,ms at the median (p95 1{,}266\,ms), dominated by the network; the interface therefore draws the skeleton locally (about 22 updates/s on the phone) and refreshes score and cue about every 1.5\,s. On the phone the pose engine scales with the number of Web Workers (7.3, 19 and 24 results/s for one, two and three).
+
+\subsection{End-to-end validation on a phone}\label{sec:phone}
+We ran the real app on the phone through its CPU engine, with a Wikimedia photo standing in for the camera, and logged every answer of the live server; a photo counts if the most frequent of three answers is the expected pose, and a pose passes at 50\% or more of its photos. Eight of eleven poses pass (correct of tested: tree 6/6, triangle 5/5, Warrior~II 3/3, downward dog 4/4, seated easy 4/5, plank 3/4, chair 3/5, corpse 2/4); the six poses of the held-out benchmark that were tested all pass, while child's pose (1/3), cobra (1/5) and mountain (0/5) do not. Two photos had no person found. These are still photos with labels taken from file titles, and some may have been seen in training, so the test validates the on-phone path, not generalisation.
+
